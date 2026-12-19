@@ -1,0 +1,15 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: {{ include "orders.mqName" . }}
+  labels:
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.queue.replicas }}
+  persistence:
+    storage: {{ .Values.queue.storage.size }}
+    {{- with .Values.queue.storage.storageClass }}
+    storageClassName: {{ . }}
+    {{- end }}
+  resources:
+    {{- toYaml .Values.queue.resources | nindent 4 }}
