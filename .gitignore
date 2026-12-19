@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+*.auto.tfvars
+terraform.tfvars
+
+# Credentials
+kubeconfig
+*.kubeconfig
+.kube/
+*.pem
+*.key
+.env
+.env.*
+*-secret.unsealed.yaml
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local-only context (not part of the published code)
+CLAUDE.md
+.claude/
+docs/
