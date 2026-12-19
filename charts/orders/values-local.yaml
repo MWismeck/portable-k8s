@@ -1,0 +1,7 @@
+database:
+  storage:
+    storageClass: local-path
+
+queue:
+  storage:
+    storageClass: local-path
