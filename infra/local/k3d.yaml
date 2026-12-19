@@ -1,0 +1,22 @@
+# Traefik is disabled: ingress goes through Gateway API (ADR 0001).
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: portable
+servers: 1
+agents: 2
+ports:
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+  k3s:
+    extraArgs:
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:*
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
