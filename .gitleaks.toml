@@ -1,0 +1,7 @@
+# Default rules, plus SealedSecrets: their values are ciphertext that only the cluster key opens.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "kubeseal output"
+paths = ['''\.sealed\.yaml$''']

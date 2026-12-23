@@ -34,6 +34,8 @@ kubeconfig
 *.kubeconfig
 .kube/
 *.pem
+# Public Sealed Secrets certificate (the private key stays in ~/.config/portable-k8s)
+!platform/sealed-secrets/cert.pem
 *.key
 .env
 .env.*
