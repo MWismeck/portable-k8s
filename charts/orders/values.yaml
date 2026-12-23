@@ -1,8 +1,9 @@
+# Image tags are short commit SHAs built by the image workflow on main.
 api:
   replicas: 2
   image:
     repository: ghcr.io/mwismeck/portable-k8s/api
-    tag: ""
+    tag: "1938fc3"
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -18,7 +19,7 @@ worker:
   workDurationMs: 200
   image:
     repository: ghcr.io/mwismeck/portable-k8s/worker
-    tag: ""
+    tag: "1938fc3"
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -54,3 +55,8 @@ queue:
     limits:
       cpu: "1"
       memory: 512Mi
+
+gateway:
+  enabled: true
+  className: envoy
+  port: 80
