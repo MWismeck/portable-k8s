@@ -1,21 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-namespace="${1:?namespace}"
-service="${2:?service}"
-port="${SMOKE_PORT:-18080}"
+base_url="${1:?base url, e.g. http://localhost:8080}"
 timeout_seconds="${SMOKE_TIMEOUT:-5}"
 
-kubectl -n "$namespace" port-forward "svc/$service" "$port:80" >/dev/null 2>&1 &
-pf_pid=$!
-trap 'kill "$pf_pid" 2>/dev/null || true' EXIT
-
-for _ in $(seq 1 50); do
-  curl -fs "http://127.0.0.1:$port/healthz" >/dev/null && break
-  sleep 0.2
+for _ in $(seq 1 30); do
+  curl -fs "$base_url/healthz" >/dev/null && break
+  sleep 1
 done
 
-created=$(curl -fsS -w '\n%{http_code}' -X POST "http://127.0.0.1:$port/orders" \
+created=$(curl -fsS -w '\n%{http_code}' -X POST "$base_url/orders" \
   -H 'Content-Type: application/json' -d '{"item":"smoke-test","quantity":1}')
 code=$(tail -n1 <<<"$created")
 body=$(head -n1 <<<"$created")
@@ -28,7 +22,7 @@ start=$(now_ms)
 deadline=$(( start + timeout_seconds * 1000 ))
 status=unknown
 while (( $(now_ms) < deadline )); do
-  status=$(curl -fsS "http://127.0.0.1:$port/orders/$order_id" | jq -r .status)
+  status=$(curl -fsS "$base_url/orders/$order_id" | jq -r .status)
   if [[ "$status" == "processed" ]]; then
     echo "GET /orders/$order_id -> processed after $(( $(now_ms) - start )) ms"
     exit 0
