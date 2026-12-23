@@ -1,0 +1,13 @@
+# Platform add-ons shared by every cluster. Waves: operators and CRDs first, then cluster-wide
+# config that uses those CRDs, then monitoring, then the application (gitops/clusters/<cloud>).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cert-manager.yaml
+  - sealed-secrets.yaml
+  - envoy-gateway.yaml
+  - cloudnative-pg.yaml
+  - rabbitmq-cluster-operator.yaml
+  - keda.yaml
+  - platform-config.yaml
+  - kube-prometheus-stack.yaml

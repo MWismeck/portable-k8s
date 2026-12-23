@@ -1,0 +1,30 @@
+# App-of-apps applied by `make bootstrap`, which fills in ${CLOUD} and ${REVISION}.
+# The kustomize patch makes every child that reads this repo follow the same revision,
+# so a branch can be tested end to end before it is merged.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MWismeck/portable-k8s.git
+    targetRevision: ${REVISION}
+    path: gitops/clusters/${CLOUD}
+    kustomize:
+      patches:
+        - target:
+            kind: Application
+            labelSelector: portable-k8s/source=repo
+          patch: |-
+            - op: replace
+              path: /spec/source/targetRevision
+              value: ${REVISION}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,5 @@
+# Created here because the Grafana SealedSecret lands in it one wave before kube-prometheus-stack.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
