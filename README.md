@@ -7,7 +7,7 @@
 
 This is a portfolio lab, not a production system. Numbers show up here only after they are measured.
 
-**Status:** phase 1 (application and Helm chart on local k3d).
+**Status:** phase 2 (platform through GitOps on local k3d).
 
 ## Application
 
@@ -22,19 +22,42 @@ Both services follow Clean Architecture: `domain` → `application` (use cases a
 
 Images are multi-arch (amd64 and arm64), run as non-root and are published to GHCR tagged with the short commit SHA.
 
-## Run locally
+## Platform
 
-Prerequisites: Docker, [k3d](https://k3d.io), kubectl, helm, [uv](https://docs.astral.sh/uv/), jq and make (tested on WSL2 with Ubuntu).
+Each cluster runs its own Argo CD. `make bootstrap` installs it and applies a root app-of-apps that reads `gitops/clusters/<cloud>/`: the shared add-ons in `gitops/platform/` plus the `orders` chart with that cloud's values file. Sync waves bring them up in order:
+
+| Wave | Applications |
+| --- | --- |
+| -3 | cert-manager, Sealed Secrets |
+| -2 | Envoy Gateway (Gateway API), CloudNativePG, RabbitMQ Cluster Operator, KEDA |
+| -1 | `platform-config`: `envoy` GatewayClass and SealedSecrets |
+| 0 | kube-prometheus-stack (Prometheus, Grafana) |
+| 1 | `orders`: API, worker, Postgres, RabbitMQ, Gateway and HTTPRoute |
+
+Chart versions are pinned in each Application. The app images are pinned in `charts/orders/values.yaml` by short commit SHA.
+
+Secrets are committed only as SealedSecrets. Every cluster shares one sealing key, kept outside the repo; only its public certificate is committed, so sealing works offline:
 
 ```bash
-make up CLOUD=local       # "portable" cluster: 1 server + 2 agents
-make platform             # cert-manager, CloudNativePG, RabbitMQ Cluster Operator
-make deploy CLOUD=local   # build images, import into k3d, helm upgrade --install
-make smoke                # POST an order and wait until it is processed
-make destroy CLOUD=local  # delete everything
+kubectl create secret generic NAME -n NAMESPACE --from-literal=KEY=VALUE --dry-run=client -o yaml \
+  | kubeseal --cert platform/sealed-secrets/cert.pem --format yaml > platform/config/NAME.sealed.yaml
 ```
 
-Other targets: `make test` (unit tests), `make lint` (helm lint, kubeconform, trivy config), `make status`.
+## Run locally
+
+Prerequisites: Docker with about 8 GB of RAM, [k3d](https://k3d.io), kubectl, helm, [kubeseal](https://github.com/bitnami/sealed-secrets), [uv](https://docs.astral.sh/uv/), jq, openssl and make (tested on WSL2 with Ubuntu).
+
+```bash
+make sealing-key              # once: key pair in ~/.config/portable-k8s (a new key means resealing)
+make up CLOUD=local           # "portable" cluster: 1 server + 2 agents
+make bootstrap CLOUD=local    # Argo CD + root app; waits until every Application is Healthy
+make smoke                    # POST an order through the Gateway on http://localhost:8080
+make destroy CLOUD=local      # delete everything
+```
+
+`make bootstrap REVISION=<branch>` makes Argo CD follow a pushed branch instead of `main`.
+
+Other targets: `make argocd` (UI on :8081), `make grafana` (Grafana on :3000), `make test` (unit tests), `make lint` (helm lint, kubeconform, trivy config), `make status`.
 
 ## License
 
